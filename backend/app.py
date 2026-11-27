@@ -57,6 +57,7 @@ CONTRACT_ABI = _artifact["abi"]
 CONTRACT_BYTECODE = _artifact["bytecode"]
 
 contract = None
+last_error = ""
 
 
 def _send(tx_fn_or_dict, account):
@@ -121,10 +122,52 @@ def require_admin(fn):
     return wrapper
 
 
-try:
-    init_contract()
-except Exception:
-    logger.exception("Contract initialisation failed")
+def try_init():
+    global last_error
+    try:
+        last_error = ""
+        init_contract()
+        if contract is None and not last_error:
+            last_error = "Contract not initialised (check RPC URL and ADMIN_PRIVATE_KEY)."
+    except Exception as exc:
+        logger.exception("Contract initialisation failed")
+        last_error = str(exc)[:300]
+
+
+try_init()
+
+
+@app.before_request
+def retry_init_if_needed():
+    # Self-heal: if start-up failed (e.g. wallet funded later), retry on the next API call.
+    if contract is None and request.path.startswith("/api/") and request.path != "/api/diagnose":
+        try_init()
+
+
+@app.route("/api/diagnose")
+def diagnose():
+    info = {"rpc_reachable": False, "admin_wallet": None, "balance_eth": None,
+            "contract": contract.address if contract else None, "last_error": last_error,
+            "admin_token_set": bool(ADMIN_API_TOKEN)}
+    try:
+        info["rpc_reachable"] = w3.is_connected()
+        if ADMIN_PRIVATE_KEY:
+            acct = w3.eth.account.from_key(ADMIN_PRIVATE_KEY)
+            info["admin_wallet"] = acct.address
+            info["balance_eth"] = float(w3.from_wei(w3.eth.get_balance(acct.address), "ether"))
+    except Exception as exc:
+        info["last_error"] = info["last_error"] or str(exc)[:300]
+    if not info["rpc_reachable"]:
+        info["diagnosis"] = "Cannot reach blockchain: WEB3_PROVIDER_URI is wrong or incomplete."
+    elif not ADMIN_PRIVATE_KEY:
+        info["diagnosis"] = "ADMIN_PRIVATE_KEY is missing."
+    elif info["balance_eth"] == 0:
+        info["diagnosis"] = "Admin wallet has 0 Sepolia ETH. Fund it from a faucet; the site retries automatically."
+    elif not contract:
+        info["diagnosis"] = "Contract not ready. See last_error."
+    else:
+        info["diagnosis"] = "All good."
+    return jsonify(info)
 
 
 @app.route("/")
