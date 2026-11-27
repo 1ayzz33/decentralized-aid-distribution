@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: aid-distribution
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir backend --workers 1 --timeout 200 app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: WEB3_PROVIDER_URI
+        sync: false
+      - key: ADMIN_PRIVATE_KEY
+        sync: false
+      - key: ADMIN_API_TOKEN
+        sync: false

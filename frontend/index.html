@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Decentralized Application for Transparent Distribution of Palliative / Government Aid">
+  <title>AidDistrib — Transparent Aid Distribution</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ============================ Top Bar ============================ -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">A</span>
+        <div class="brand-text">
+          <strong>AidDistrib</strong>
+          <span class="brand-sub">Transparent Aid Distribution</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost" id="btn-connect-wallet" title="Connect Wallet">
+          <span class="icon">⬡</span>
+          Connect Wallet
+        </button>
+        <span class="badge" id="chain-badge" title="Network">—</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ Main ============================ -->
+  <main class="page">
+    <div class="container">
+
+      <!-- Status / Connection -->
+      <section class="card status-card" id="status-section" style="display:none;">
+        <div class="card-head">
+          <h3 class="card-title">Contract Status</h3>
+        </div>
+        <div class="card-body grid-4">
+          <div class="stat">
+            <div class="stat-value" id="stat-owner">—</div>
+            <div class="stat-label">Owner</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-aid-count">—</div>
+            <div class="stat-label">Aid Allocations</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-total-allocated">—</div>
+            <div class="stat-label>Total Allocated</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value" id="stat-total-claimed">—</div>
+            <div class="stat-label">Total Claimed</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabs -->
+      <nav class="tabs">
+        <button class="tab active" data-tab="register">Register Beneficiary</button>
+        <button class="tab" data-tab="allocate">Allocate Aid</button>
+        <button class="tab" data-tab="claim">Claim Aid</button>
+        <button class="tab" data-tab="lookup">Lookup Records</button>
+        <button class="tab" data-tab="admin">Admin Tools</button>
+      </nav>
+
+      <!-- Tab: Register Beneficiary -->
+      <section class="tab-panel active" id="tab-register">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Register Beneficiary</h3></div>
+          <div class="card-body">
+            <form id="form-register">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Beneficiary Address <span class="req">*</span></label>
+                  <input type="text" name="beneficiary_address" placeholder="0x..." required>
+                </div>
+                <div class="field">
+                  <label>Full Name <span class="req">*</span></label>
+                  <input type="text" name="name" placeholder="John Doe" required>
+                </div>
+                <div class="field">
+                  <label>BVN <span class="req">*</span></label>
+                  <input type="text" name="bvn" placeholder="Bank Verification Number" required>
+                </div>
+                <div class="field">
+                  <label>Phone</label>
+                  <input type="text" name="phone" placeholder="0803 000 0000">
+                </div>
+                <div class="field span-2">
+                  <label>Location</label>
+                  <input type="text" name="location" placeholder="e.g. Kano, Nigeria" required>
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">Register Beneficiary</button>
+            </form>
+            <div id="msg-register" class="msg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Allocate Aid -->
+      <section class="tab-panel" id="tab-allocate">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Allocate Aid</h3></div>
+          <div class="card-body">
+            <form id="form-allocate">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Beneficiary Address <span class="req">*</span></label>
+                  <input type="text" name="beneficiary_address" placeholder="0x..." required>
+                </div>
+                <div class="field">
+                  <label>Aid Type <span class="req">*</span></label>
+                  <select name="aid_type" required>
+                    <option value="">Select type</option>
+                    <option>Food</option>
+                    <option>Cash</option>
+                    <option>Medical</option>
+                    <option>Shelter</option>
+                    <option>Other</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Amount (kobo) <span class="req">*</span></label>
+                  <input type="number" name="amount" placeholder="e.g. 500000" min="0" required>
+                </div>
+              </div>
+              <div class="field-hint">Amount is in kobo (100 kobo = ₦1). Admin wallet only.</div>
+              <button class="btn btn-primary" type="submit">Allocate Aid</button>
+            </form>
+            <div id="msg-allocate" class="msg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Claim Aid -->
+      <section class="tab-panel" id="tab-claim">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Claim Aid</h3></div>
+          <div class="card-body">
+            <form id="form-claim">
+              <div class="form-grid">
+                <div class="field">
+                  <label>AID Allocation ID <span class="req">*</span></label>
+                  <input type="number" name="aid_id" placeholder="e.g. 1" min="0" required>
+                </div>
+                <div class="field">
+                  <label>Your Private Key <span class="req">*</span></label>
+                  <input type="password" name="private_key" placeholder="0x..." required>
+                </div>
+              </div>
+              <div class="field-hint">Claim aid allocated to your connected wallet address.</div>
+              <button class="btn btn-primary" type="submit">Claim Aid</button>
+            </form>
+            <div id="msg-claim" class="msg"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Lookup Records -->
+      <section class="tab-panel" id="tab-lookup">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Lookup Records</h3></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>Address or Aid ID</label>
+                <input type="text" id="input-lookup" placeholder="0x address or numeric aid ID">
+              </div>
+              <div class="field actions">
+                <button class="btn btn-ghost" id="btn-lookup">Lookup</button>
+              </div>
+            </div>
+            <div id="result-lookup" class="lookup-result" style="display:none;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: Admin Tools -->
+      <section class="tab-panel" id="tab-admin">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">Admin Tools</h3></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="field">
+                <label>Beneficiary Address</label>
+                <input type="text" id="input-admin-addr" placeholder="0x...">
+              </div>
+              <div class="field">
+                <label>Status</label>
+                <select id="input-admin-active">
+                  <option value="true">Active</option>
+                  <option value="false">Deactivate</option>
+                </select>
+              </div>
+              <div class="field actions">
+                <button class="btn btn-ghost" id="btn-set-status">Set Status</button>
+              </div>
+            </div>
+            <div id="msg-admin" class="msg"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============================ Footer ============================ -->
+  <footer class="footer">
+    <div class="container">
+      <p>AidDistrib &middot; Transparent aid distribution on the blockchain &middot; Final Year Computer Science Project</p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
